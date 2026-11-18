@@ -8,19 +8,24 @@
 alergenos:
   Leite: [milk, dairy, whey, casein, lactose]
   Amendoim: [peanut]
-  Castanhas: [tree nut, almond, walnut, cashew, pecan, hazelnut, pistachio, macadamia]
+  # "nut" sozinho cobre "tree nut", "pine nuts", "brazil nut"; não casa com
+  # "peanut" nem "nutrients" por causa do limite de palavra
+  Castanhas: [nut, almond, walnut, cashew, pecan, hazelnut, pistachio, macadamia]
   Ovo: [egg]
   Soja: [soy, soya, soybean]
   Trigo/glúten: [wheat, gluten]
   Peixe: [fish, anchovy, anchovie, tuna, cod]
   Crustáceos/frutos do mar: [shellfish, shrimp, crab, lobster, crustacean]
   Gergelim: [sesame]
+  # Não está entre os 9 alérgenos principais dos EUA, mas aparece muito nos recalls
+  Sulfitos: [sulfite, sulphite]
 
 contaminantes:
   Listeria: [listeria]
   Salmonella: [salmonella]
   E. coli: [e. coli, e.coli, escherichia coli, stec]
   Botulismo: [botulinum, botulism]
+  Cyclospora: [cyclospora]
 
 # Em quais campos do recall procurar as palavras-chave.
 # Por padrão só no MOTIVO: buscar também na descrição gera falso positivo
