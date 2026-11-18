@@ -1,0 +1,2 @@
+# Garante finais de linha LF no repositório (importante para scripts no Docker/Linux)
+* text=auto eol=lf
