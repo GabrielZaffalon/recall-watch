@@ -127,6 +127,15 @@ class Storage:
         self.conexao.execute("UPDATE recalls SET safebite_em = ? WHERE numero = ?", (agora(), numero))
         self.conexao.commit()
 
+    def pendentes_safebite(self, numeros: list[str]) -> set[str]:
+        """Dentre os números informados, quais ainda não foram para o SafeBite."""
+        pendentes = set()
+        for numero in numeros:
+            linha = self.buscar(numero)
+            if linha is not None and linha["safebite_em"] is None:
+                pendentes.add(numero)
+        return pendentes
+
     def registrar_execucao(self, inicio: str, sucesso: bool, forcada: bool,
                            resumo: ResumoExecucao | None, erros: list[str]) -> int:
         resumo = resumo or ResumoExecucao()
