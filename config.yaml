@@ -1,0 +1,45 @@
+# Regras de negócio do Recall Watch.
+# Fica separado do .env porque NÃO é segredo: são regras que podem ir para o Git
+# e ser ajustadas sem mexer no código.
+
+# Rótulo em português -> palavras-chave em inglês (como aparecem no openFDA).
+# A busca ignora maiúsculas/minúsculas, respeita limite de palavra
+# ("egg" não casa com "eggplant") e aceita plural com "s" ("peanut" casa com "peanuts").
+alergenos:
+  Leite: [milk, dairy, whey, casein, lactose]
+  Amendoim: [peanut]
+  Castanhas: [tree nut, almond, walnut, cashew, pecan, hazelnut, pistachio, macadamia]
+  Ovo: [egg]
+  Soja: [soy, soya, soybean]
+  Trigo/glúten: [wheat, gluten]
+  Peixe: [fish, anchovy, anchovie, tuna, cod]
+  Crustáceos/frutos do mar: [shellfish, shrimp, crab, lobster, crustacean]
+  Gergelim: [sesame]
+
+contaminantes:
+  Listeria: [listeria]
+  Salmonella: [salmonella]
+  E. coli: [e. coli, e.coli, escherichia coli, stec]
+  Botulismo: [botulinum, botulism]
+
+# Em quais campos do recall procurar as palavras-chave.
+# Por padrão só no MOTIVO: buscar também na descrição gera falso positivo
+# (ex.: "Milk Chocolate" recolhido por Salmonella seria marcado como "Leite").
+# Para incluir a descrição, adicione: product_description
+campos_busca:
+  - reason_for_recall
+
+# Classificação da FDA -> severidade. A ordem define a prioridade na mensagem
+# (o primeiro aparece primeiro).
+severidade:
+  Class I: crítico
+  Class II: moderado
+  Class III: baixo
+# Usada quando a classificação não está no mapa (ex.: "Not Yet Classified")
+severidade_padrao: indefinido
+
+discord:
+  # Máximo de recalls listados na mensagem; o resto vira "e mais N…"
+  max_itens: 10
+  # Se true, manda "nenhum recall novo" quando não houver novidades
+  avisar_sem_novidades: true

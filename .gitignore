@@ -1,0 +1,20 @@
+# Segredos: o .env real NUNCA vai para o Git (só o .env.example)
+.env
+
+# Banco local e dados gerados em execução
+data/
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
