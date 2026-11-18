@@ -1,0 +1,17 @@
+services:
+  recall-watch:
+    build: .
+    container_name: recall-watch
+    # Segredos vêm do .env (que não vai para o Git nem para a imagem)
+    env_file: .env
+    environment:
+      # Dentro do container o banco fica no volume abaixo
+      DB_PATH: /app/data/recall_watch.db
+    volumes:
+      # Volume nomeado: o SQLite sobrevive a rebuild/restart do container
+      - recall-data:/app/data
+    # Se o processo cair ou a máquina reiniciar, o Docker sobe de novo
+    restart: unless-stopped
+
+volumes:
+  recall-data:
