@@ -146,7 +146,7 @@ flowchart LR
 ### 4.1 Clonar e instalar
 
 ```bash
-git clone https://github.com/<seu-usuario>/recall-watch.git
+git clone https://github.com/GabrielZaffalon/recall-watch.git
 cd recall-watch
 python -m venv .venv
 # Windows:  .venv\Scripts\activate
