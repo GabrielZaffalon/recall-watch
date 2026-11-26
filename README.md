@@ -232,8 +232,6 @@ críticos primeiro e resume o restante em "e mais 78…", para caber no limite d
 
 ![Alerta de resumo no Discord: 82 recalls novos, críticos listados primeiro](docs/img/discord-resumo.png)
 
-> 📸 *Prints abaixo a adicionar.*
-
 **Mensagem "nenhum recall novo"**
 
 ![Sem novidades](docs/img/discord-sem-novidades.png)
