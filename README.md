@@ -224,11 +224,15 @@ Depois, rode `python -m recall_watch history` para mostrar o registro gravado no
 
 ## 5. Demonstração (Resultados)
 
-> 📸 *Prints a adicionar.*
-
 **Alerta de resumo no Discord**
 
-![Alerta no Discord](docs/img/discord-resumo.png)
+Execução real com `run --force --lookback 30` (janela de 27/10 a 26/11/2026). Dos 112 recalls
+coletados, 82 eram relevantes. A mensagem traz a contagem por severidade e por alérgeno, lista os
+críticos primeiro e resume o restante em "e mais 78…", para caber no limite de tamanho do Discord.
+
+![Alerta de resumo no Discord: 82 recalls novos, críticos listados primeiro](docs/img/discord-resumo.png)
+
+> 📸 *Prints abaixo a adicionar.*
 
 **Mensagem "nenhum recall novo"**
 
