@@ -23,8 +23,6 @@ class Settings:
     discord_bot_token: str
     discord_channel_id: str
     openfda_api_key: str
-    safebite_api_url: str
-    safebite_api_token: str
 
     # Execução (vêm do .env)
     lookback_days: int
@@ -83,9 +81,6 @@ def load_settings(yaml_path: str = "config.yaml", env_file: str | None = ".env")
         discord_bot_token=os.getenv("DISCORD_BOT_TOKEN", "").strip(),
         discord_channel_id=os.getenv("DISCORD_CHANNEL_ID", "").strip(),
         openfda_api_key=os.getenv("OPENFDA_API_KEY", "").strip(),
-        # rstrip("/") evita URL com barra dupla ao montar f"{url}/recalls"
-        safebite_api_url=os.getenv("SAFEBITE_API_URL", "").strip().rstrip("/"),
-        safebite_api_token=os.getenv("SAFEBITE_API_TOKEN", "").strip(),
         lookback_days=lookback,
         run_at=run_at,
         db_path=os.getenv("DB_PATH", "data/recall_watch.db").strip(),

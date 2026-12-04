@@ -35,8 +35,7 @@ CREATE TABLE IF NOT EXISTS recalls (
     estado            TEXT,
     primeira_vez      TEXT NOT NULL,  -- quando o Recall Watch viu pela 1ª vez
     atualizado_em     TEXT NOT NULL,
-    alertado_em       TEXT,           -- NULL = ainda não foi para o Discord
-    safebite_em       TEXT            -- NULL = ainda não foi para o SafeBite
+    alertado_em       TEXT            -- NULL = ainda não foi para o Discord
 );
 
 CREATE TABLE IF NOT EXISTS execucoes (
@@ -77,7 +76,7 @@ class Storage:
         return cursor.fetchone()
 
     def salvar(self, recall: Recall) -> None:
-        """Insere ou atualiza (upsert). Preserva primeira_vez, alertado_em e safebite_em."""
+        """Insere ou atualiza (upsert). Preserva primeira_vez e alertado_em."""
         momento = agora()
         # Parâmetros com "?" (nunca f-string) evitam SQL injection
         self.conexao.execute(
@@ -122,19 +121,6 @@ class Storage:
             [(momento, n) for n in numeros],
         )
         self.conexao.commit()
-
-    def marcar_safebite(self, numero: str) -> None:
-        self.conexao.execute("UPDATE recalls SET safebite_em = ? WHERE numero = ?", (agora(), numero))
-        self.conexao.commit()
-
-    def pendentes_safebite(self, numeros: list[str]) -> set[str]:
-        """Dentre os números informados, quais ainda não foram para o SafeBite."""
-        pendentes = set()
-        for numero in numeros:
-            linha = self.buscar(numero)
-            if linha is not None and linha["safebite_em"] is None:
-                pendentes.add(numero)
-        return pendentes
 
     def registrar_execucao(self, inicio: str, sucesso: bool, forcada: bool,
                            resumo: ResumoExecucao | None, erros: list[str]) -> int:

@@ -2,8 +2,7 @@
 
 Automação em Python que monitora os **recalls de alimentos da FDA** (EUA), filtra os que
 envolvem **alérgenos e contaminantes**, classifica a severidade, guarda o histórico e
-envia um **alerta formatado no Discord**. Opcionalmente, alimenta o **SafeBite**, minha
-plataforma pessoal de segurança alimentar.
+envia um **alerta formatado no Discord**.
 
 > Trabalho final da disciplina **Automação e Programabilidade em Redes** (UniSenac Pelotas).
 
@@ -28,7 +27,6 @@ ninguém faz isso com regularidade, e o recall passa despercebido.
 
 **Ganho prático:** em vez de minutos de leitura manual por semana (que na prática não
 aconteciam), recebo no celular só o que importa, já em português e ordenado por gravidade.
-Os mesmos dados alimentam o SafeBite, para que a extensão possa alertar o usuário final.
 
 ---
 
@@ -58,7 +56,6 @@ flowchart LR
     subgraph Saídas
         I[(SQLite<br/>recalls + execuções)]
         J[💬 Discord Bot API<br/>Authorization: Bot]
-        K[🛡️ SafeBite API<br/>Bearer · opcional]
     end
 
     A --> C
@@ -66,10 +63,8 @@ flowchart LR
     C -->|JSON| D --> E --> F --> G --> H
     G <--> I
     H --> J
-    H --> K
     H --> I
     J -. falha .-> L[❌ alerta de erro<br/>no Discord + log]
-    K -. falha .-> L
     C -. falha .-> L
 ```
 
@@ -91,9 +86,8 @@ flowchart LR
    status diferente → mudança de status.
 5. **Saídas:**
    - a mensagem de resumo vai para o Discord;
-   - os recalls novos vão para o SafeBite (se configurado);
    - tudo fica registrado no SQLite.
-6. **Erros:** cada integração tem o próprio `try/except`. Se algo falha, as outras continuam,
+6. **Erros:** cada integração tem o próprio `try/except`. Se algo falha, o resto continua,
    um alerta de erro vai para o Discord e a execução fica marcada como falha no banco.
 
 | Arquivo | Responsabilidade |
@@ -102,7 +96,6 @@ flowchart LR
 | `recall_watch/pipeline.py` | orquestra uma execução e isola falhas |
 | `recall_watch/clients/openfda.py` | coleta com paginação |
 | `recall_watch/clients/discord.py` | envio da mensagem via bot |
-| `recall_watch/clients/safebite.py` | envio opcional ao SafeBite |
 | `recall_watch/http_utils.py` | timeout + retry com backoff exponencial |
 | `recall_watch/processing.py` | normalização, detecção, severidade, agregação |
 | `recall_watch/formatter.py` | texto da mensagem (escape, limite de tamanho) |
@@ -129,7 +122,6 @@ flowchart LR
 |---|---|---|---|
 | [openFDA Food Enforcement](https://open.fda.gov/apis/food/enforcement/) | REST / HTTPS, JSON | API key opcional (query `api_key`) | fonte dos recalls |
 | [Discord API v10](https://discord.com/developers/docs/resources/message#create-message) | REST / HTTPS, JSON | `Authorization: Bot <token>` | alerta formatado |
-| SafeBite (próprio) | REST / HTTPS, JSON | `Authorization: Bearer <token>` | integração opcional ([contrato](docs/safebite-contract.md)) |
 
 **Infra:** Docker + Docker Compose (agendador como serviço, volume para o SQLite).
 
@@ -255,8 +247,8 @@ críticos primeiro e resume o restante em "e mais 78…", para caber no limite d
 1. **Alertas da Anvisa:** coletar os alertas e recolhimentos de alimentos publicados pela
    Anvisa (via scraping, já que não há API pública) e unificar no mesmo modelo `Recall`,
    cobrindo produtos vendidos no Brasil.
-2. **Feed de recalls no SafeBite:** implementar o endpoint `POST /recalls`
-   ([contrato pronto](docs/safebite-contract.md)) e exibir os recalls na plataforma web,
-   com alerta na extensão do Chrome quando o usuário visitar um produto afetado.
+2. **Integração com o SafeBite:** enviar os recalls para o SafeBite, minha plataforma de
+   segurança alimentar, e exibi-los na plataforma web, com alerta na extensão do Chrome
+   quando o usuário visitar um produto afetado.
 3. **Notificações personalizadas por perfil de alergia:** cada usuário escolhe seus
-   alérgenos e recebe apenas os recalls que o afetam (DM no Discord ou push no SafeBite).
+   alérgenos e recebe apenas os recalls que o afetam (ex.: mensagem direta no Discord).

@@ -1,1 +1,1 @@
-"""Clientes das APIs externas (openFDA, Discord, SafeBite)."""
+"""Clientes das APIs externas (openFDA, Discord)."""

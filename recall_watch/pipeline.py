@@ -12,9 +12,7 @@ from datetime import date, timedelta
 from recall_watch import formatter
 from recall_watch.clients.discord import DiscordClient
 from recall_watch.clients.openfda import OpenFDAClient
-from recall_watch.clients.safebite import SafeBiteClient
 from recall_watch.config import Settings
-from recall_watch.http_utils import HttpError
 from recall_watch.models import MudancaStatus, Recall, ResumoExecucao
 from recall_watch.processing import Processador, montar_resumo
 from recall_watch.storage import Storage, agora
@@ -79,7 +77,6 @@ def run_once(settings: Settings, lookback: int | None = None, force: bool = Fals
 
     # ---------- 2. Coleta (openFDA) + processamento ----------
     resumo: ResumoExecucao | None = None
-    publicados: list[Recall] = []
     try:
         openfda = OpenFDAClient(settings.openfda_api_key, settings.http_timeout)
         brutos_publicados = openfda.buscar_por_report_date(inicio, fim)
@@ -126,14 +123,6 @@ def run_once(settings: Settings, lookback: int | None = None, force: bool = Fals
             for m in resumo.mudancas:
                 storage.salvar(m.recall)
 
-        # SafeBite é independente do Discord: roda mesmo se o Discord falhou
-        safebite = SafeBiteClient(settings.safebite_api_url, settings.safebite_api_token,
-                                  settings.http_timeout)
-        if safebite.configurado:
-            _enviar_safebite(safebite, publicados, resumo.mudancas, storage, force, erros)
-        else:
-            log.info("SafeBite não configurado (SAFEBITE_API_URL vazio): etapa pulada")
-
     # ---------- 4. Alerta de erro + registro da execução ----------
     if erros and discord is not None:
         _enviar_discord(discord, formatter.formatar_erro(erros), [])
@@ -156,36 +145,6 @@ def _montar_mensagem(resumo: ResumoExecucao, janela: str, settings: Settings) ->
     if settings.avisar_sem_novidades:
         return formatter.formatar_sem_novidades(resumo, janela)
     return None
-
-
-def _enviar_safebite(safebite: SafeBiteClient, publicados: list[Recall],
-                     mudancas: list[MudancaStatus], storage: Storage, force: bool,
-                     erros: list[str]) -> None:
-    """Envia ao SafeBite o que ainda não foi enviado (coluna safebite_em) e as
-    mudanças de status. Se falhar, o recall continua pendente para a próxima vez."""
-    # Todos os publicados já estão no banco aqui: os novos foram salvos antes do
-    # Discord, e os outros só não são novos justamente porque já existiam.
-    pendentes = storage.pendentes_safebite([r.numero for r in publicados])
-
-    # Dicionário por número: um recall não é enviado duas vezes na mesma execução
-    a_enviar = {r.numero: r for r in publicados if force or r.numero in pendentes}
-    for m in mudancas:
-        a_enviar[m.recall.numero] = m.recall
-
-    enviados = 0
-    for recall in a_enviar.values():
-        try:
-            safebite.enviar_recall(recall)
-            storage.marcar_safebite(recall.numero)
-            enviados += 1
-        except HttpError as erro:
-            log.error("SafeBite: falha ao enviar %s: %s", recall.numero, erro)
-            erros.append(f"SafeBite ({recall.numero}): {erro}")
-            # Servidor fora do ar (sem status ou 5xx): não adianta tentar os outros
-            # agora; eles ficam pendentes. Um 4xx é problema só deste recall: segue.
-            if erro.status_code is None or erro.status_code >= 500:
-                break
-    log.info("SafeBite: %d de %d recalls enviados", enviados, len(a_enviar))
 
 
 def _enviar_discord(discord: DiscordClient | None, texto: str | None, erros: list[str]) -> bool:

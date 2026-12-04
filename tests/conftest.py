@@ -11,7 +11,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Variáveis que os testes controlam; limpamos para o .env real não interferir
 VARIAVEIS = [
     "DISCORD_BOT_TOKEN", "DISCORD_CHANNEL_ID", "OPENFDA_API_KEY",
-    "SAFEBITE_API_URL", "SAFEBITE_API_TOKEN", "LOOKBACK_DAYS", "RUN_AT",
+    "LOOKBACK_DAYS", "RUN_AT",
     "DB_PATH", "HTTP_TIMEOUT_SECONDS", "LOG_LEVEL",
 ]
 

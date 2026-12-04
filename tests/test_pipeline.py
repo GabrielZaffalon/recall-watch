@@ -14,7 +14,6 @@ from recall_watch.pipeline import run_once
 from recall_watch.storage import Storage
 
 URL_DISCORD = f"{API_BASE}/channels/123/messages"
-URL_SAFEBITE = "https://safebite.test/api/recalls"
 HOJE = date(2026, 11, 18)
 
 
@@ -158,42 +157,3 @@ def test_dry_run_nao_envia_nem_grava(settings, banco, capsys):
     assert "F-1" in capsys.readouterr().out
     assert banco.buscar("F-1") is None
     assert banco.ultimas_execucoes() == []
-
-
-@respx.mock
-def test_safebite_recebe_novos(settings, banco):
-    settings = replace(settings, safebite_api_url="https://safebite.test/api", safebite_api_token="t")
-    simular_fda([registro("F-1"), registro("F-2")])
-    respx.post(URL_DISCORD).mock(return_value=httpx.Response(200))
-    safebite = respx.post(URL_SAFEBITE).mock(return_value=httpx.Response(201))
-
-    assert run_once(settings, hoje=HOJE) is True
-    assert safebite.call_count == 2
-    assert banco.buscar("F-1")["safebite_em"] is not None
-
-    run_once(settings, hoje=HOJE)
-    assert safebite.call_count == 2  # nada pendente: não reenvia
-
-
-@respx.mock
-def test_safebite_fora_do_ar_nao_derruba_discord(settings, banco):
-    settings = replace(settings, safebite_api_url="https://safebite.test/api", safebite_api_token="t")
-    simular_fda([registro("F-1"), registro("F-2")])
-    discord = respx.post(URL_DISCORD).mock(return_value=httpx.Response(200))
-    safebite = respx.post(URL_SAFEBITE).mock(return_value=httpx.Response(503))
-
-    assert run_once(settings, hoje=HOJE) is False
-    textos = mensagens(discord)
-    assert "2 novo(s)" in textos[0]            # o resumo saiu normalmente
-    assert "SafeBite" in textos[1]             # e depois o alerta de erro
-    assert safebite.call_count == 3            # 3 tentativas no 1º recall, depois parou
-    assert banco.buscar("F-1")["alertado_em"] is not None
-    assert banco.buscar("F-2")["safebite_em"] is None  # pendente para a próxima
-
-
-@respx.mock
-def test_safebite_nao_configurado_e_pulado(settings):
-    simular_fda([registro("F-1")])
-    respx.post(URL_DISCORD).mock(return_value=httpx.Response(200))
-    # respx bloqueia qualquer chamada não simulada: se tentasse o SafeBite, falharia
-    assert run_once(settings, hoje=HOJE) is True

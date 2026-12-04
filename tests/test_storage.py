@@ -44,12 +44,6 @@ def test_upsert_atualiza_status_e_preserva_controle(storage):
     assert storage.contar_recalls() == 1                      # não duplicou
 
 
-def test_marcar_safebite(storage):
-    storage.salvar(recall())
-    storage.marcar_safebite("F-1")
-    assert storage.buscar("F-1")["safebite_em"] is not None
-
-
 def test_registrar_execucao(storage):
     resumo = ResumoExecucao(total_coletado=10, relevantes=3, novos=[recall()])
     storage.registrar_execucao("2026-11-18T08:00:00+00:00", True, False, resumo, [])
